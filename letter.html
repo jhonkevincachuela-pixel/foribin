@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>a letter for you · valentine</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ffe6f0 0%, #ffd0dd 100%);
+      font-family: 'Inter', 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      padding: 1.5rem;
+    }
+
+    /* ---- floating hearts (signature theme) ---- */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .heart-float {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      color: transparent;
+      user-select: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 6px 12px rgba(255, 70, 130, 0.2));
+      background: transparent;
+      opacity: 0;
+      transform: translateY(100vh) scale(0.4);
+    }
+
+    .heart-float::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='%23ff7090'/%3E%3C/svg%3E") center / contain no-repeat;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+      background: linear-gradient(145deg, #ffb5d0, #ff94b8);
+    }
+
+    @keyframes floatUpOnly {
+      0% {
+        transform: translateY(100vh) scale(0.4) rotate(0deg);
+        opacity: 0.1;
+      }
+      20% { opacity: 0.6; transform: translateY(70vh) scale(0.7) rotate(8deg); }
+      50% { opacity: 0.9; transform: translateY(40vh) scale(1.1) rotate(18deg); }
+      80% { opacity: 0.5; transform: translateY(15vh) scale(1.0) rotate(5deg); }
+      100% {
+        transform: translateY(-15vh) scale(1.3) rotate(25deg);
+        opacity: 0;
+      }
+    }
+
+    /* ---- scattered gifs in background (outside card) ---- */
+    .gif-scatter {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .scattered-gif {
+      position: absolute;
+      width: 70px;
+      height: 70px;
+      border-radius: 40% 60% 40% 60% / 50% 40% 60% 50%;
+      object-fit: cover;
+      opacity: 0.5;
+      box-shadow: 0 15px 25px -10px rgba(255, 100, 150, 0.3), 0 0 0 2px rgba(255, 255, 255, 0.6) inset;
+      animation: slowFloat 12s infinite alternate ease-in-out;
+      filter: drop-shadow(0 8px 12px rgba(255, 140, 180, 0.3));
+    }
+
+    @keyframes slowFloat {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { transform: translate(15px, -20px) rotate(8deg) scale(1.05); }
+    }
+
+    /* different sizes and positions */
+    .gif1 { top: 8%; left: 5%; width: 65px; height: 65px; animation-duration: 14s; opacity: 0.5; }
+    .gif2 { bottom: 12%; right: 6%; width: 85px; height: 85px; animation-duration: 16s; opacity: 0.6; }
+    .gif3 { top: 20%; right: 12%; width: 55px; height: 55px; animation-duration: 13s; opacity: 0.5; }
+    .gif4 { bottom: 25%; left: 10%; width: 75px; height: 75px; animation-duration: 18s; opacity: 0.4; }
+    .gif5 { top: 60%; left: 20%; width: 60px; height: 60px; animation-duration: 15s; opacity: 0.5; }
+    .gif6 { top: 15%; left: 40%; width: 50px; height: 50px; animation-duration: 17s; opacity: 0.4; }
+    .gif7 { bottom: 30%; right: 20%; width: 70px; height: 70px; animation-duration: 14s; opacity: 0.5; }
+
+    /* main letter card */
+    .letter-card {
+      background: rgba(255, 245, 250, 0.85);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 56px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 35px 55px -20px rgba(210, 50, 90, 0.5), 0 0 0 1px rgba(255, 210, 230, 0.7) inset;
+      width: 100%;
+      max-width: 820px;
+      padding: 2.8rem 2.5rem;
+      margin: 1.5rem;
+      position: relative;
+      z-index: 20;
+      text-align: center;
+    }
+
+    /* header with subtle animation */
+    .letter-header {
+      font-size: 2.8rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #c33262, #aa2a58, #d45a8b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.8rem;
+      text-shadow: 0 4px 20px rgba(255, 140, 180, 0.5);
+      animation: gentlePulse 3s infinite alternate;
+    }
+
+    @keyframes gentlePulse {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.02); text-shadow: 0 6px 25px rgba(255, 100, 150, 0.7); }
+    }
+
+    /* small central gif accent (inside card) - now clickable */
+    .gif-accent {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0 2rem 0;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+    }
+
+    .gif-accent:hover {
+      transform: scale(1.15) rotate(3deg);
+      filter: drop-shadow(0 15px 25px rgba(255, 80, 140, 0.6));
+    }
+
+    .gif-accent:active {
+      transform: scale(0.95);
+    }
+
+    .mini-gif {
+      width: 80px;
+      height: 80px;
+      border-radius: 50% 30% 50% 30% / 40% 50% 40% 50%;
+      object-fit: cover;
+      box-shadow: 0 15px 25px -10px #ff87ab, 0 0 0 3px rgba(255, 255, 255, 0.8) inset;
+      animation: floatGif 4s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes floatGif {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    /* the actual letter content - super readable */
+    .letter-content {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      border-radius: 48px;
+      padding: 2.2rem 2rem;
+      margin: 1.2rem 0 1.8rem;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 15px 30px -15px rgba(180, 70, 110, 0.4);
+      text-align: left;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .greeting {
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: #b83b68;
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+
+    .message {
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #762c4a;
+      margin-bottom: 1.5rem;
+    }
+
+    .message p {
+      margin-bottom: 1.2rem;
+    }
+
+    .signature {
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: #a1355c;
+      text-align: right;
+      border-top: 2px dashed rgba(200, 100, 140, 0.4);
+      padding-top: 1.2rem;
+      margin-top: 0.5rem;
+    }
+
+    .heart-divider {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .divider-heart {
+      width: 30px;
+      height: 30px;
+      background: transparent;
+      color: #ff98b9;
+      filter: drop-shadow(0 2px 6px #ffb0c8);
+    }
+
+    .divider-heart::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='%23ff7090'/%3E%3C/svg%3E") center / contain no-repeat;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+      background: currentColor;
+    }
+
+    /* back button (consistent with theme) */
+    .back-btn {
+      border: none;
+      background: transparent;
+      padding: 0.8rem 2.5rem;
+      border-radius: 120px;
+      font-size: 1.4rem;
+      font-weight: 550;
+      color: white;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 18px -6px rgba(240, 100, 140, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.8) inset;
+      border: 1px solid rgba(255, 220, 240, 0.9);
+      background: linear-gradient(125deg, #eab3c5, #fec7d8);
+      min-width: 140px;
+      margin-top: 1.5rem;
+    }
+
+    .back-btn:hover {
+      background: linear-gradient(125deg, #ffc1d6, #ffb0ca);
+      box-shadow: 0 10px 24px -8px #ff80ac, 0 0 0 3px rgba(255, 255, 255, 0.9) inset;
+      transform: scale(1.02) translateY(-2px);
+    }
+
+    .back-btn:active {
+      transform: scale(0.98) translateY(2px);
+    }
+
+    /* responsive */
+    @media (max-width: 550px) {
+      .letter-card { padding: 2rem 1.5rem; }
+      .letter-header { font-size: 2.2rem; }
+      .greeting { font-size: 1.5rem; }
+      .message { font-size: 1rem; }
+      
+      .scattered-gif { width: 45px; height: 45px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- floating hearts background -->
+  <div class="hearts-bg" id="heartContainer"></div>
+
+  <!-- scattered GIFs in the background (outside the card) -->
+
+
+  <!-- main letter card -->
+  <div class="letter-card">
+    <h1 class="letter-header">HAPPY VALENTINES DAY IBIN</h1>
+
+    <!-- small central gif accent (inside card) - links to flowers.html -->
+    <div class="gif-accent" onclick="window.location.href='flowers.html';" style="cursor: pointer;">
+      <img class="mini-gif" src="https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bWUwdHIzN2dsOG9ycTZraTd1NDh5M2VscDM4ZXNxOWtzbHpsMGt3NSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/MNoPXfXzOBrD8alZ9H/giphy.gif" alt="floating heart">
+    </div>
+
+    <!-- the sweet letter content with your heartfelt message -->
+    <div class="letter-content">
+      <div class="greeting">ello bebe ibin,</div>
+      
+      <div class="message">
+        <p>Happy Valentines Day bebe, to be honest I still dont really know how to start this letter so I'll just let everything in my head and heart flow out while I write this. Ever since our first anniversary passed, I started noticing how communication between us slowly became harder. It feels like we cant go a full week without fighting, arguing, or misunderstanding each other. We both changed a lot during this time, and sometimes it feels like instead of getting better, things kept getting heavier and more complicated for us.</p>
+
+        <p>There were moments where promises slowly started breaking, and when promises break, trust also gets damaged. I hate that part the most because if there was one thing I never wanted to hurt, it was your trust. If I had the chance to turn back time and fix every mistake I made, I would do it without thinking twice. But I know I cant change the past anymore. All we really can do now is focus on how we fix our future together, because thats what really matters right now. The past already happened. What matters is what we choose to do next.</p>
+
+        <p>Maybe people are right when they talk about the "1 year phase" in relationships. They say after one year, love gets tested. It tests if two people are really meant to be together, if they are truly compatible, if they can survive the hard days and not just the happy ones. Before, I thought challenges like that only happen early in relationships, like around 4 months. But now I understand I was wrong. Real tests happen when the comfort is already there, when reality hits, when both people show their real selves.</p>
+
+        <p>Sometimes it feels like destiny is really testing us, throwing problems, misunderstandings, and pain at us. Some challenges we solved together. Some we failed to handle properly. But even with all of that, I still hope that one day we can fix the things we broke. Because honestly, I dont want us to become strangers again. I dont want to see you with someone else doing the things we were supposed to do together in the future. I dont want that reality. I really dont. But I also cant stop myself from overthinking like that sometimes. Thats part of who I am, and sometimes it makes me hurt you without meaning to.</p>
+
+        <p>I know I caused you pain. I know I slowly damaged your trust. And I know that everytime I said "leave me", deep inside my heart was actually begging you not to. Those moments feel uncontrollable to me, but I know thats not an excuse. I am really sorry for that. Im also sorry for the words I said that I should have never said. I regret them a lot. And I am trying my best to make up for all of it, even if I know it will take time.</p>
+
+        <p>While I was making this whole surprise for you, I was reading all our letters starting from our first month until the recent ones. I couldnt stop crying because the difference is so big. Not just the words, but the feelings behind them. Before, every letter felt light, sweet, and full of excitement. Now it feels more like opening wounds, talking about pain, trying to fix things. But I understand why it became like that. And I know a lot of it is because of me.</p>
+
+        <p>Right now, I honestly dont know if I am emotionally stable anymore. Sometimes I feel like I lost myself somewhere along the way. But I still want to fight for us. I still want to find myself again, not just for me, but for you and for us.</p>
+
+        <p>But today is Valentines Day. So today, I just want us to spend time together, focus on us, and not let anyone or anything interrupt our moments. I want us to keep moving forward together, step by step, even if its slow. I hope we can have less fights, less pain, less misunderstandings, because I know its draining both of us.</p>
+
+        <p>I will try to be better. Not perfect. But better. I wont make big promises anymore. I just want to show it through my actions slowly. And again, I am really sorry for destroying parts of your trust. I understand why your love and interest might not feel the same right now. But I hope one day, with time, effort, and consistency, I can help rebuild it to something strong and safe again.</p>
+
+        <p>Happy Valentines Day bebe. I love you so much, more than I can properly explain, and thats coming from the deepest and most real part of me.</p>
+      </div>
+
+      <div class="heart-divider">
+        <span class="divider-heart"></span>
+        <span class="divider-heart"></span>
+        <span class="divider-heart"></span>
+      </div>
+
+      <div class="signature">
+     as long as i live<br>
+        <span style="font-size: 2rem; background: linear-gradient(135deg, #ff8eb0, #ffb0c8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">u will always be loved</span>
+      </div>
+    </div>
+
+    <!-- back button -->
+    <button class="back-btn" id="backBtn" onclick="window.history.back();">‹ back</button>
+  </div>
+
+  <script>
+    (function() {
+      // generate floating hearts
+      function generateHearts(count = 36) {
+        const container = document.getElementById('heartContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement('div');
+          heart.className = 'heart-float';
+          
+          const size = 16 + Math.floor(Math.random() * 32);
+          heart.style.width = size + 'px';
+          heart.style.height = size + 'px';
+          heart.style.left = Math.random() * 100 + '%';
+          
+          const hue = 330 + Math.random() * 25;
+          const sat = 70 + Math.random() * 25;
+          const light = 60 + Math.random() * 25;
+          heart.style.color = `hsl(${hue}, ${sat}%, ${light}%)`;
+          
+          const duration = 12 + Math.random() * 22;
+          heart.style.animation = `floatUpOnly ${duration}s infinite ease-in-out`;
+          heart.style.animationDelay = Math.random() * 12 + 's';
+          heart.style.opacity = 0; 
+          
+          container.appendChild(heart);
+        }
+      }
+      generateHearts(36);
+
+      // back button feedback
+      const backBtn = document.getElementById('backBtn');
+      if (backBtn) {
+        backBtn.addEventListener('click', function(e) {
+          this.style.transform = 'scale(0.96)';
+          setTimeout(() => {
+            this.style.transform = '';
+          }, 120);
+        });
+      }
+
+      // graceful fallback for gifs
+      const gifs = document.querySelectorAll('img');
+      gifs.forEach(g => {
+        g.addEventListener('error', function() {
+          this.style.backgroundColor = '#ffd5e5';
+          this.src = '';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>valentine · clean buttons · floating hearts</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #ffe6f0 0%, #ffd0dd 100%);
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ---- floating hearts layer (no pile-up) ---- */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .heart-float {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      color: transparent;
+      user-select: none;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 8px 14px rgba(255, 70, 130, 0.3));
+      background: transparent;
+      opacity: 0; /* start hidden */
+      transform: translateY(100vh) scale(0.4);
+    }
+
+    .heart-float::before {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='%23ff7090'/%3E%3C/svg%3E") center / contain no-repeat;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='black'/%3E%3C/svg%3E") center / contain no-repeat;
+      background: linear-gradient(145deg, #ff8eb0, #ffb0c8);
+    }
+
+    @keyframes floatUpOnly {
+      0% {
+        transform: translateY(100vh) scale(0.4) rotate(0deg);
+        opacity: 0.1;
+      }
+      10% { opacity: 0.7; }
+      30% {
+        transform: translateY(70vh) scale(0.7) rotate(10deg);
+        opacity: 0.9;
+      }
+      60% {
+        transform: translateY(35vh) scale(1.1) rotate(20deg);
+        opacity: 0.8;
+      }
+      90% {
+        opacity: 0.4;
+        transform: translateY(5vh) scale(1.0) rotate(5deg);
+      }
+      100% {
+        transform: translateY(-15vh) scale(1.3) rotate(30deg);
+        opacity: 0;
+      }
+    }
+
+    /* main card */
+    .card {
+      background: rgba(255, 245, 250, 0.6);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-radius: 56px;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 35px 55px -25px rgba(210, 50, 90, 0.5), 0 0 0 1px rgba(255, 210, 230, 0.7) inset;
+      width: 90%;
+      max-width: 640px;
+      padding: 2.8rem 2rem 3rem;
+      margin: 1.5rem;
+      position: relative;
+      z-index: 20;
+      text-align: center;
+    }
+
+    .gif-wrapper {
+      background: rgba(255, 230, 245, 0.5);
+      border-radius: 48px;
+      padding: 1.4rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 24px -12px rgba(255, 120, 160, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .gif-img {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      aspect-ratio: 1/1;
+      object-fit: cover;
+      border-radius: 36px;
+      box-shadow: 0 20px 28px -14px #ff87ab;
+      background: #ffdee8;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .message-text {
+      font-size: 1.9rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      background: linear-gradient(135deg, #c33262, #aa2a58);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0.2rem 0 2rem 0;
+      text-shadow: 0 4px 14px rgba(255, 150, 190, 0.6);
+      line-height: 1.3;
+    }
+
+    .special-text {
+      font-size: 1.6rem;
+      font-weight: 450;
+      color: #ad3360;
+      background: rgba(255, 235, 245, 0.8);
+      backdrop-filter: blur(6px);
+      padding: 0.8rem 1.6rem;
+      border-radius: 60px;
+      display: inline-block;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      margin: 1.2rem 0 1.4rem;
+      box-shadow: 0 8px 20px -10px #ffa5c0;
+    }
+
+    /* BUTTON GROUP – no icons, just text */
+    .button-group {
+      display: flex;
+      gap: 1.8rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 2rem 0 0.5rem;
+    }
+
+    /* Base button style – NO ::after heart */
+    .btn {
+      border: none;
+      background: transparent;
+      padding: 0.9rem 2.6rem;
+      border-radius: 120px;
+      font-size: 1.6rem;
+      font-weight: 570;
+      color: white;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 8px 20px -6px rgba(240, 100, 140, 0.6), 0 0 0 2px rgba(255, 255, 255, 0.8) inset;
+      border: 1px solid rgba(255, 220, 240, 0.9);
+      background: linear-gradient(125deg, #ff9bb8, #ffb0c6);
+      background-size: 150% 150%;
+      transform: scale(1);
+      min-width: 160px;
+    }
+
+    /* HOVER animation */
+    .btn:hover {
+      background: linear-gradient(125deg, #ffb0ca, #ffc2d6, #ff99c0);
+      background-size: 200% 200%;
+      box-shadow: 0 12px 28px -8px #ff80ac, 0 0 0 3px rgba(255, 255, 255, 0.9) inset;
+      transform: scale(1.02) translateY(-2px);
+      color: #fff4f9;
+    }
+
+    .btn:active {
+      transform: scale(0.98) translateY(2px);
+      box-shadow: 0 4px 14px -2px #ff80aa, 0 0 0 2px rgba(255, 255, 255, 0.8) inset;
+      transition: 0.05s;
+    }
+
+    /* no button variation */
+    .btn-no {
+      background: linear-gradient(125deg, #f9adc2, #ffbfd0, #f9aac2);
+      color: #fef2f7;
+    }
+
+    /* back button */
+    .btn-back {
+      background: linear-gradient(125deg, #eab3c5, #fec7d8);
+      padding: 0.7rem 2.2rem;
+      font-size: 1.4rem;
+      min-width: 130px;
+      box-shadow: 0 6px 18px -6px #e690b0, 0 0 0 2px rgba(255, 255, 255, 0.9) inset;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .back-btn-wrapper {
+      margin-top: 2.2rem;
+    }
+
+    .mischief-text {
+      font-size: 1.6rem;
+      line-height: 1.5;
+      background: rgba(255, 220, 240, 0.7);
+      backdrop-filter: blur(12px);
+      border-radius: 56px;
+      padding: 1.2rem 1.8rem;
+      border: 2px solid rgba(255, 220, 240, 0.9);
+      color: #9d2a54;
+      box-shadow: 0 10px 22px -12px #f69dbb;
+    }
+
+    .view {
+      transition: opacity 0.25s ease;
+    }
+
+    /* remove any potential after from earlier */
+    .btn::after {
+      display: none;
+      content: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- floating hearts background -->
+  <div class="hearts-bg" id="heartContainer"></div>
+
+  <!-- main card -->
+  <div class="card" id="appCard">
+    <!-- INTRO view -->
+    <div id="viewIntro" class="view">
+      <div class="gif-wrapper">
+        <img class="gif-img" src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExNWl2bWpubWR3c3E1bDB5a2xxZHc1cWhmeTM0MWlpODV1bmlidnl2dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/901mxGLGQN2PyCQpoc/giphy.gif" alt="cute valentine gif">
+      </div>
+      <div class="message-text">would you like to see the gift i made for u?</div>
+      <div class="button-group">
+        <!-- YES button now links to img.html -->
+        <button class="btn" id="yesBtn" onclick="window.location.href='img.html';">yes</button>
+        <button class="btn btn-no" id="noBtn">no</button>
+      </div>
+    </div>
+
+    <!-- MISCHIEF view -->
+    <div id="viewMischief" class="view hidden">
+      <div class="gif-wrapper">
+        <img class="gif-img" src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExbXdoaWc4a242NDJ4OHR2ejV5dWJxM3FuajRsNTlzMXNqbG9zYXJnYSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/M3Ai35VaoIka1ZjOzz/giphy.gif" alt="mischievous cat heart">
+      </div>
+      <div class="special-text mischief-text">
+        sorry baby i didn't code this button and it's not working because i want you to accept this gift
+      </div>
+      <div class="back-btn-wrapper">
+        <button class="btn btn-back" id="backBtn">‹ back</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // generate floating hearts – all start below screen
+      function generateHearts(count = 46) {
+        const container = document.getElementById('heartContainer');
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement('div');
+          heart.className = 'heart-float';
+          
+          // random size
+          const size = 24 + Math.floor(Math.random() * 45);
+          heart.style.width = size + 'px';
+          heart.style.height = size + 'px';
+          
+          // random left
+          heart.style.left = Math.random() * 100 + '%';
+          
+          // random color
+          const hue = 330 + Math.random() * 25;
+          const sat = 70 + Math.random() * 25;
+          const light = 60 + Math.random() * 25;
+          heart.style.color = `hsl(${hue}, ${sat}%, ${light}%)`;
+          
+          // animation
+          const duration = 14 + Math.random() * 24;
+          heart.style.animation = `floatUpOnly ${duration}s infinite ease-in-out`;
+          heart.style.animationDelay = Math.random() * 12 + 's';
+          heart.style.opacity = 0; 
+          
+          container.appendChild(heart);
+        }
+      }
+      generateHearts(48);
+
+      // UI Views
+      const introView = document.getElementById('viewIntro');
+      const mischiefView = document.getElementById('viewMischief');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const backBtn = document.getElementById('backBtn');
+
+      // YES button now uses onclick for navigation, but we keep a tiny feedback
+      // The navigation is handled by the onclick attribute, but we also add a small visual feedback
+      yesBtn.addEventListener('click', function(e) {
+        // small pulse effect before navigation (optional)
+        yesBtn.style.transform = 'scale(0.96)';
+        yesBtn.style.boxShadow = '0 6px 16px -4px #ff80aa, 0 0 0 3px rgba(255, 255, 255, 0.9) inset';
+        setTimeout(() => {
+          yesBtn.style.transform = '';
+          yesBtn.style.boxShadow = '';
+        }, 120);
+        // The actual navigation happens via onclick='window.location.href...'
+      });
+
+      // NO button: switch to mischief view
+      noBtn.addEventListener('click', () => {
+        introView.classList.add('hidden');
+        mischiefView.classList.remove('hidden');
+      });
+
+      // BACK button: return to intro
+      backBtn.addEventListener('click', () => {
+        mischiefView.classList.add('hidden');
+        introView.classList.remove('hidden');
+      });
+
+      // graceful gif fallback
+      const gifs = document.querySelectorAll('.gif-img');
+      gifs.forEach(g => {
+        g.addEventListener('error', function() {
+          this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'260\' height=\'260\' viewBox=\'0 0 260 260\'%3E%3Ccircle cx=\'130\' cy=\'130\' r=\'120\' fill=\'%23ffb6d1\' /%3E%3Ctext x=\'50%25\' y=\'55%25\' font-size=\'56\' text-anchor=\'middle\' fill=\'%23a1355c\' dy=\'.3em\' font-family=\'system-ui\'%3E🌸%3C/text%3E%3C/svg%3E';
+        });
+      });
+    })();
+  </script>
+</body>
+</html> 
